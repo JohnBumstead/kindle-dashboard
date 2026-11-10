@@ -1,0 +1,21 @@
+# Operating system and editor files
+.DS_Store
+.AppleDouble
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# Compiled Lua and local logs
+*.luac
+*.log
+
+# KOReader settings copied off a Kindle. These can contain an API key.
+kindledashboard.lua
+centralboard.lua
+
+# The release zip is built when a version tag is pushed.
+*.zip

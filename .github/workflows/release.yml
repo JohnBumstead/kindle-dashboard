@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  plugin-zip:
+    name: Attach the plugin zip
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Zip the plugin folder
+        run: |
+          test -f kindledashboard.koplugin/main.lua
+          test -f kindledashboard.koplugin/settings.lua
+          zip -r kindledashboard.koplugin.zip kindledashboard.koplugin \
+            -x "*.DS_Store" -x "*__MACOSX*"
+
+      - name: Publish the GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Kindle Dashboard ${{ github.ref_name }}
+          files: kindledashboard.koplugin.zip
+          fail_on_unmatched_files: true
+          body: |
+            Download **kindledashboard.koplugin.zip** below. Unzip it and copy the `kindledashboard.koplugin` folder into `koreader/plugins/` on your Kindle, then restart KOReader.
+
+            Step-by-step install: https://github.com/JohnBumstead/kindle-dashboard/blob/main/docs/INSTALL.md
+
+            You need a jailbroken Kindle that already runs KOReader. This zip does not jailbreak a Kindle. KOReader's install page: https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices
+
+            Stock prices need a free Finnhub API key that you create and type in on the Kindle. The zip does not contain a key.
