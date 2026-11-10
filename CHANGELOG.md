@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Docs
+
+- Added community jailbreak resources, and a short account of what one original Paperwhite needed before this plugin. This is not a jailbreak procedure.
+
 ## 1.0.0 — 2026-11-10
 
 First public release. This is the build running on an original Kindle Paperwhite (firmware 5.6.1.1, KOReader v2026.07.1).

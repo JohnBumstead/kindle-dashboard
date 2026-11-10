@@ -17,7 +17,7 @@ A full-screen e-ink dashboard for a jailbroken Kindle: a clock, the weather, and
 
 ## Requirements
 
-- A jailbroken Kindle with KOReader already installed. Copying this plugin does not jailbreak a Kindle and does not install KOReader. Use KOReader's own page to install KOReader: [Installation on Kindle devices](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices).
+- A jailbroken Kindle running KOReader. Which jailbreak to use depends on the model and firmware. Places to start, and what one original Paperwhite needed, are in [Before you start](docs/INSTALL.md#before-you-start-jailbreak-your-kindle-and-install-koreader). Overview: [Kindle Modding](https://kindlemodding.org/jailbreaking/). KOReader itself: [Installation on Kindle devices](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices).
 - Wi-Fi, when you want a live forecast or live quotes. The clock works without it.
 - A free Finnhub API key, if you want stock prices. Weather does not need an account.
 

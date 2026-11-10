@@ -1,12 +1,34 @@
 # Install Kindle Dashboard
 
-This guide is for someone who has a Kindle and wants the clock, weather, and stocks screen. It assumes KOReader is already running. It does not assume you have installed a plugin before.
+This guide is for someone who has a Kindle and wants the clock, weather, and stocks screen. If the Kindle is not jailbroken, or KOReader is not installed yet, start with the next section. The plugin steps after that are a folder copy. They do not assume you have installed a plugin before.
 
-Kindle Dashboard is a KOReader plugin. Installing it is a folder copy.
+Kindle Dashboard is a KOReader plugin.
+
+## Before you start: jailbreak your Kindle and install KOReader
+
+This plugin needs a jailbroken Kindle running KOReader. Jailbreak routes depend on your exact model and firmware. Follow the community guides for your own device. The links below are places to go. They are not a procedure written for this plugin.
+
+- [Kindle Modding jailbreak overview](https://kindlemodding.org/jailbreaking/)
+- [Kindle Modding jailbreak wizard](https://kindlemodding.org/jailbreak-wizard.html), which asks which Kindle you have
+- [KUAL and MRPI notes for legacy jailbreaks](https://kindlemodding.org/jailbreaking/Legacy/post-jailbreak/installing-kual-mrpi/)
+- [MobileRead Kindle Developer's Corner](https://www.mobileread.com/forums/forumdisplay.php?f=150)
+- [MobileRead older-device jailbreak thread](https://www.mobileread.com/forums/showthread.php?t=320564)
+- [MobileRead Kindle serial number table](https://wiki.mobileread.com/wiki/Kindle_Serial_Numbers), to identify your model
+- [KOReader's Kindle install instructions](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices)
+
+### What it took on my Kindle (one example, not a recipe)
+
+This is one device's experience. It is not a recipe, and it is not the route for every Kindle.
+
+Mine is an original Kindle Paperwhite (2012, PW1, Wi-Fi). It started on firmware 5.6.1.1 and was not jailbroken. The newer Kindle Modding jailbreak method got stuck in a loop on this PW1 at 5.6.1.1. That is a known payload problem on that model.
+
+What worked on this Kindle was a downgrade to firmware 5.3.3 with Amazon's official 5.3.3 update, the legacy NiLuJe jailbreak labeled "FW 5.0.x - 5.4.4.2" from the MobileRead thread above, the jailbreak hotfix so the jailbreak would survive an update, and Amazon's official update back to 5.6.1.1. After that, the Kindle had MRPI, KUAL, and an updated developer keystore. KOReader v2026.07.1 came next, and then this plugin.
+
+Firmware and jailbreak routes vary by model and version, so follow Kindle Modding and MobileRead for your own device rather than copying this.
 
 ## What you need
 
-- A jailbroken Kindle with [KOReader](https://github.com/koreader/koreader) already installed. This project does not include jailbreak steps. To install KOReader, follow [KOReader's Kindle install page](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices) and use the package that page names for your model. Official KOReader downloads are listed at <https://github.com/koreader/koreader/releases>.
+- A jailbroken Kindle with [KOReader](https://github.com/koreader/koreader) already installed. Where to read about that is in [Before you start](#before-you-start-jailbreak-your-kindle-and-install-koreader), including [KOReader's Kindle install page](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices). Use the KOReader package that page names for your model. Official downloads are listed at <https://github.com/koreader/koreader/releases>.
 - A computer and the Kindle's USB cable.
 - Wi-Fi on the Kindle when you want weather or stock prices.
 - A free Finnhub API key if you want prices. You can skip that and still use the clock and the weather.
