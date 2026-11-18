@@ -77,6 +77,7 @@ function CentralBoard:openBoard()
         return
     end
     self._board = BoardWidget:new{
+        ui = self.ui,
         now = self.now,
         preview_weather = self.preview_weather,
         settings_text = self.settings_text,

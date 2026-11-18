@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 — 2026-11-18
+
+### Fixed
+
+- Fixed a battery drain of about 9% an hour while the dashboard was open. The dashboard kept the Kindle awake in a way KOReader didn't know about, so KOReader's auto-suspend got stuck in a busy loop (see [koreader/koreader#16194](https://github.com/koreader/koreader/issues/16194)). The dashboard now sets KOReader's own keep-alive flag while it's open, the same way the built-in Keep alive plugin does. An overnight test showed about 1.5% an hour.
+- The dashboard no longer pokes the Kindle power manager every minute.
+- It logs a warning when a clock update runs 5 or more minutes late.
 
 ### Docs
 

@@ -1244,6 +1244,7 @@ function BoardWidget:init()
         set_screensaver = Awake.kindle_set_screensaver,
     })
     self._awake_mode = self._hold.screensaver
+    self:_hold_keepalive()
     self:_hold_standby()
     self:_poke_kindle_t1()
     self:_build(snap)
@@ -1292,6 +1293,9 @@ function BoardWidget:init()
             self._last_tick = os.clock() - started
             self._gc_kb = collectgarbage("count")
             collectgarbage("step", 80)
+            if gap >= 300 then
+                self:_log(string.format("LATE tick %d lag=%ds", self._ticks, gap))
+            end
             if self._ticks % 10 == 0 or gap >= 90 or self._last_tick > 0.4 then
                 self:_log(string.format("tick %d lag=%ds work=%.3fs gc=%.0fKB tasks=%d",
                     self._ticks, gap, self._last_tick, self._gc_kb, self:_pending_tasks()))
@@ -1334,6 +1338,7 @@ function BoardWidget:requestClose()
     if self._hold then
         self._hold:release()
     end
+    self:_release_keepalive()
     UIManager:close(self, "flashui")
     return true
 end
@@ -1876,6 +1881,7 @@ function BoardWidget:onCloseWidget()
     if self._hold then
         self._hold:release()
     end
+    self:_release_keepalive()
 end
 
 function BoardWidget:_hold_standby()
@@ -1912,7 +1918,67 @@ function BoardWidget:_release_standby()
     self._autosuspend_prev = nil
 end
 
+-- KOReader bug koreader/koreader#16194: with powerd's preventScreenSaver set,
+-- AutoSuspend's Kindle t1 task keeps rescheduling itself with a negative delay
+-- once the suspend timeout has passed, polling powerd over lipc in a tight loop
+-- (busy dbus-daemon/powerd/reader.lua, fast drain, late timers).
+-- pause_auto_suspend does not cover that task. AutoSuspend:_schedule_kindle()
+-- returns early, without rescheduling, while PluginShare.keepalive is set; that
+-- is the flag the bundled Keep alive plugin sets, so set it while we hold the
+-- device awake.
+function BoardWidget:_hold_keepalive()
+    if self._keepalive_held then
+        return
+    end
+    local ok, PluginShare = pcall(require, "pluginshare")
+    if not ok or not PluginShare then
+        return
+    end
+    self._keepalive_prev = PluginShare.keepalive and true or false
+    PluginShare.keepalive = true
+    self._keepalive_held = true
+end
+
+function BoardWidget:_release_keepalive()
+    if not self._keepalive_held then
+        return
+    end
+    self._keepalive_held = false
+    local prev = self._keepalive_prev
+    self._keepalive_prev = nil
+    if prev then
+        return
+    end
+    local is_kindle = Device.isKindle and Device:isKindle()
+    -- If powerd still has preventScreenSaver set (it was already set before the
+    -- board opened, so we did not change it), leave keepalive on so AutoSuspend
+    -- does not start spinning again.
+    if is_kindle and Awake.kindle_get_screensaver() ~= "0" then
+        return
+    end
+    local ok, PluginShare = pcall(require, "pluginshare")
+    if not ok or not PluginShare then
+        return
+    end
+    PluginShare.keepalive = false
+    -- The t1 task stopped rescheduling itself while keepalive was set; start it again.
+    local autosuspend = self.ui and self.ui.autosuspend
+    if is_kindle and autosuspend and autosuspend._unschedule_kindle and autosuspend._start_kindle then
+        pcall(function()
+            autosuspend:_unschedule_kindle()
+            autosuspend:_start_kindle()
+        end)
+    end
+end
+
 function BoardWidget:_poke_kindle_t1()
+    -- Disabled Nov 17, 2026: calling powerd through KOReader's in-process lipc
+    -- handle every minute could wedge that handle in a busy loop with
+    -- dbus-daemon and powerd after a fresh boot (about 9%/hour drain, ticks
+    -- hours late). preventScreenSaver=1 (awake.lua) already keeps it awake.
+    if true then
+        return
+    end
     if not (Device.isKindle and Device:isKindle()) then
         return
     end
