@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 — 2026-11-24
+
+### Added
+
+- A phone-style battery meter in the dashboard footer. The footer is now split in a T shape, with **Close** on the left and the battery icon on the right. The icon fills in 8 steps and shows a lightning bolt while charging. The percentage sits beside it in the same font as **Close**, and a **Charge** warning appears below 15% when the Kindle isn't charging.
+- The battery level is read on the existing once-a-minute clock update, so the meter adds no extra drain.
+
 ## 1.0.1 — 2026-11-18
 
 ### Fixed

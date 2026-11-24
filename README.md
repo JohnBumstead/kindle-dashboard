@@ -13,6 +13,7 @@ A full-screen e-ink dashboard for a jailbroken Kindle: a clock, the weather, and
 - A large clock and date that update every minute. While the dashboard is open, idle sleep is held off so the minute timer can keep running. If the Kindle does go into standby, the clock catches up to the real time as soon as the device wakes.
 - Current conditions and an hourly forecast from the [US National Weather Service](https://www.weather.gov/) for a place you choose. If that service cannot be reached, or the place is outside its coverage, the same coordinates are read from [Open-Meteo](https://open-meteo.com/) and labeled as such.
 - A stock and ETF list you can edit. Share prices, and percent change for index funds, come from a free [Finnhub](https://finnhub.io/) key you supply. [Alpaca](https://alpaca.markets/) is an optional second feed. Until a key is saved, every row says **No data**.
+- A battery meter in the footer, next to **Close**, with the percentage beside it. It fills in 8 steps, shows a lightning bolt while charging, and warns **Charge** below 15%. It's read on the same once-a-minute update as the clock, so it adds no drain.
 - Settings live behind a tap on the clock: city search, coordinates, timezone, Fahrenheit or Celsius, 12-hour or 24-hour time, weather refresh, frontlight, the API key, and whether the dashboard opens when KOReader starts.
 
 ## Requirements
@@ -56,7 +57,7 @@ The starting place is downtown Minneapolis (44.9778, -93.2650), timezone `Americ
 
 You can also press and hold **Kindle Dashboard** in the wrench menu to open Settings.
 
-Tap **Close**, or swipe down, to leave the dashboard and return to your book. The clock timer and any weather request stop.
+Tap **Close** at the bottom left, or swipe down, to leave the dashboard and return to your book. The clock timer and any weather request stop.
 
 ## Troubleshooting
 

@@ -18,6 +18,7 @@ local Layout = require("layout")
 local Nws = require("nws")
 local Settings = require("settings")
 local WeatherView = require("weatherview")
+local BatteryIcon = require("batteryicon")
 local Zones = require("zones")
 local LeftContainer = require("ui/widget/container/leftcontainer")
 local LineWidget = require("ui/widget/linewidget")
@@ -32,6 +33,7 @@ local VerticalSpan = require("ui/widget/verticalspan")
 local Button = require("ui/widget/button")
 local CenterContainer = require("ui/widget/container/centercontainer")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
+local Widget = require("ui/widget/widget")
 local Screen = Device.screen
 local _ = require("gettext")
 
@@ -44,6 +46,24 @@ end
 function Band:paintTo(bb, x, y)
     if self[1] then
         self[1]:paintTo(bb, x, y)
+    end
+end
+
+-- Solid rectangle, used for the T stem so we do not depend on LineWidget
+-- being willing to paint a tall, narrow bar.
+local BlackBar = Widget:extend{}
+
+function BlackBar:init()
+    self.dimen = Geom:new{ w = self.bar_w, h = self.bar_h }
+end
+
+function BlackBar:getSize()
+    return Geom:new{ w = self.bar_w, h = self.bar_h }
+end
+
+function BlackBar:paintTo(bb, x, y)
+    if self.bar_w > 0 and self.bar_h > 0 then
+        bb:paintRect(x, y, self.bar_w, self.bar_h, Blitbuffer.COLOR_BLACK)
     end
 end
 
@@ -316,13 +336,92 @@ function BoardWidget:_centered_line(text, pixels, role, width, plan)
     }
 end
 
+
+function BoardWidget:_battery_level(pct)
+    if type(pct) ~= "number" then
+        return nil
+    end
+    if pct <= 0 then
+        return 0
+    end
+    if pct > 100 then
+        pct = 100
+    end
+    return math.ceil(pct / 12.5)
+end
+
+function BoardWidget:_read_battery()
+    local pct
+    local charging = false
+    local ok = pcall(function()
+        local powerd = self:_powerd()
+        if not powerd then
+            return
+        end
+        if powerd.getCapacity then
+            pct = powerd:getCapacity()
+        end
+        if powerd.isCharging then
+            local value = powerd:isCharging()
+            if value == true or value == 1 or value == "1" or value == "true" then
+                charging = true
+            end
+        end
+    end)
+    if not ok then
+        pct = nil
+        charging = false
+    end
+    pct = tonumber(pct)
+    if pct then
+        pct = math.floor(pct + 0.5)
+        if pct < 0 then
+            pct = 0
+        end
+        if pct > 100 then
+            pct = 100
+        end
+    end
+    return {
+        pct = pct,
+        charging = charging,
+        level = self:_battery_level(pct),
+    }
+end
+
+function BoardWidget:_battery_caption(reading)
+    if not reading or reading.pct == nil then
+        return "?"
+    end
+    local text = string.format("%d%%", reading.pct)
+    if reading.pct < 15 and not reading.charging then
+        text = text .. " " .. _(Placeholders.charge)
+    end
+    return text
+end
+
+function BoardWidget:_battery_changed()
+    local reading = self:_read_battery()
+    local prev = self._battery
+    local changed = not prev
+        or prev.pct ~= reading.pct
+        or prev.charging ~= reading.charging
+    self._battery = reading
+    return changed
+end
+
 function BoardWidget:_paint_close(plan)
     local band = plan.close
+    local rule_h = 2
+    local stem_w = 2
+    local inner_h = math.max(1, band.h - rule_h)
+    local half_l = math.floor((band.w - stem_w) / 2)
+    local half_r = band.w - stem_w - half_l
     local button = Button:new{
         text = _(Placeholders.close),
         role = "close",
-        width = band.w,
-        height = math.max(1, band.h - 2),
+        width = half_l,
+        height = inner_h,
         margin = 0,
         bordersize = 0,
         padding = 0,
@@ -337,12 +436,56 @@ function BoardWidget:_paint_close(plan)
             self:requestClose()
         end,
     }
-    local slot = VerticalGroup:new{ align = "center" }
+    local reading = self._battery or self:_read_battery()
+    self._battery = reading
+    -- Icon is a little taller than the Close letters, short enough that the
+    -- row keeps comfortable clearance from the T bar and the bottom edge.
+    local icon_h = 30
+    local icon_w = 90
+    local icon = BatteryIcon:new{
+        level = reading.level,
+        charging = reading.charging,
+        width = icon_w,
+        height = icon_h,
+    }
+    self._battery_icon = icon
+    local gap = 8
+    local close_px = Layout.font_size_for_pixels(plan.close_font, self._scale)
+    -- Same face and size as Close. Default TextWidget padding matches the
+    -- Close button label, so the two share a visual center line.
+    local caption = TextWidget:new{
+        text = self:_battery_caption(reading),
+        role = "battery_pct",
+        face = Font:getFace("cfont", close_px),
+        bold = true,
+        max_width = math.max(20, half_r - icon_w - gap - 12),
+        fgcolor = Blitbuffer.COLOR_BLACK,
+    }
+    self._battery_label = caption
+    local meter = HorizontalGroup:new{
+        align = "center",
+        icon,
+        HorizontalSpan:new{ width = gap },
+        caption,
+    }
+    local left = CenterContainer:new{
+        dimen = Geom:new{ w = half_l, h = inner_h },
+        button,
+    }
+    local right = CenterContainer:new{
+        dimen = Geom:new{ w = half_r, h = inner_h },
+        meter,
+    }
+    local row = HorizontalGroup:new{ align = "center" }
+    row[1] = left
+    row[2] = BlackBar:new{ bar_w = stem_w, bar_h = inner_h }
+    row[3] = right
+    local slot = VerticalGroup:new{ align = "left" }
     slot[1] = LineWidget:new{
-        dimen = Geom:new{ w = band.w, h = 2 },
+        dimen = Geom:new{ w = band.w, h = rule_h },
         background = Blitbuffer.COLOR_BLACK,
     }
-    slot[2] = button
+    slot[2] = row
     return slot
 end
 
@@ -396,6 +539,18 @@ function BoardWidget:_build(snap)
         w = plan.sections[1].w,
         h = plan.sections[1].h,
     }
+    self._close_region = Geom:new{
+        x = 0,
+        y = plan.close.y,
+        w = plan.screen_w,
+        h = plan.close.h,
+    }
+    self._battery_region = Geom:new{
+        x = math.floor(plan.screen_w / 2),
+        y = plan.close.y,
+        w = plan.screen_w - math.floor(plan.screen_w / 2),
+        h = plan.close.h,
+    }
     self._trusted = snap.trust and snap.trust.trusted and snap.readable or false
 end
 
@@ -415,6 +570,22 @@ function BoardWidget:_apply_snapshot(snap, refresh)
     self:_set_role_text("clock_note", Placeholders.clock_note(snap.abbr))
     if not trusted then
         self:_set_role_text("clock_detail", Placeholders.warning_detail(snap.device_utc))
+    end
+    -- Read the gauge on the existing minute tick only. No extra timer.
+    -- If the reading changed, rebuild so the caption and bolt stay centered,
+    -- then refresh the whole face once. Otherwise only the clock region is
+    -- dirty, same as before.
+    if self:_battery_changed() then
+        self:_build(snap)
+        if refresh then
+            if self._full_repaint then
+                self._full_repaint = false
+                UIManager:setDirty(self, "full")
+            else
+                UIManager:setDirty(self, "ui")
+            end
+        end
+        return
     end
     if refresh then
         if self._full_repaint then
@@ -470,7 +641,7 @@ function BoardWidget:_register_input(plan)
             screen_zone = {
                 ratio_x = 0,
                 ratio_y = 1 - close_ratio,
-                ratio_w = 1,
+                ratio_w = 0.5,
                 ratio_h = close_ratio,
             },
             overrides = { "centralboard_tap" },

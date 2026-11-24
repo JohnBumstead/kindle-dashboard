@@ -19,6 +19,7 @@ local Placeholders = {
     stocks_connected = "Not connected",
     stock_value = "No data",
     close = "Close",
+    charge = "Charge",
     swipe_hint = "Swipe down or tap Close",
     stocks = {
         { symbol = "TSLA", name = "TSLA" },

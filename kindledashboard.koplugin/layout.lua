@@ -197,6 +197,7 @@ function Layout.plan(screen_w, screen_h)
             max_rows = max_rows,
         },
         close_font = clamp(close_band.h * 0.38, 22, 30),
+        battery_font = clamp(close_band.h * 0.28, 16, 22),
     }
 end
 
