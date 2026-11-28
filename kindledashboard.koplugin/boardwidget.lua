@@ -949,6 +949,7 @@ function BoardWidget:_quote_rows_from(payload)
             symbol = symbol,
             text = item.text or Placeholders.stock_value,
             feed = item.feed,
+            timestamp = item.timestamp,
             stamp = Quotes.short_stamp(item.timestamp, settings.timezone, settings.hour12),
         }
     end
@@ -974,28 +975,63 @@ function BoardWidget:_show_quotes(rows, note)
     end
 end
 
+function BoardWidget:_restore_quote_cache()
+    local cache = self._settings and self._settings.quote_cache
+    if type(cache) ~= "table" then
+        return
+    end
+    local settings = self._settings
+    local rows = Quotes.rows_from_cache(cache, settings.symbols, settings.timezone, settings.hour12)
+    if #rows == 0 then
+        return
+    end
+    self._quotes = rows
+    if type(cache.fetched_at) == "number" then
+        self._quotes_at = cache.fetched_at
+    end
+    local now = (self._now or os.time)()
+    local note = type(cache.note) == "string" and cache.note or nil
+    self._quote_note = Quotes.session_note(Quotes.redact(note, Quotes.secrets(settings)), now)
+end
+
 function BoardWidget:_refresh_quotes(force)
     if self._closed or not self._settings then
         return
     end
     local now = self._now()
-    local open = Quotes.in_session(now)
-    if not open then
-        return
+    local last = self._quotes_at
+    if type(last) ~= "number" and self._settings.quote_cache then
+        last = self._settings.quote_cache.fetched_at
     end
-    if not force and not Quotes.due(now, self._quotes_at, true) then
-        return
+    if Quotes.in_session(now) then
+        if not force and not Quotes.due(now, last, true) then
+            return
+        end
+    else
+        if not Quotes.closed_fetch_needed(now, last) then
+            return
+        end
+        if self._quotes_closed_tried then
+            return
+        end
     end
     local provider = self._settings.quote_provider
     if provider ~= "finnhub" and provider ~= "alpaca" then
         return
     end
+    local function mark_closed_try()
+        if not Quotes.in_session(now) then
+            self._quotes_closed_tried = true
+        end
+    end
     if provider == "finnhub" and (self._settings.finnhub_token or "") == "" then
         self:_show_quotes(self._quotes or {}, "Finnhub key not set")
+        mark_closed_try()
         return
     end
     if provider == "alpaca" and ((self._settings.alpaca_key or "") == "" or (self._settings.alpaca_secret or "") == "") then
         self:_show_quotes(self._quotes or {}, "Alpaca key not set")
+        mark_closed_try()
         return
     end
     if self._quote_poll then
@@ -1004,6 +1040,7 @@ function BoardWidget:_refresh_quotes(force)
     local ok, ffiutil = pcall(require, "ffi/util")
     if not ok or not ffiutil.runInSubProcess then
         self:_show_quotes(self._quotes or {}, "Quote request could not start")
+        mark_closed_try()
         return
     end
     local settings = self._settings
@@ -1083,6 +1120,9 @@ function BoardWidget:_refresh_quotes(force)
         self:_show_quotes(self._quotes or {}, "Quote request could not start")
         return
     end
+    if not Quotes.in_session(now) then
+        self._quotes_closed_tried = true
+    end
     self._quote_pid = pid
     self._quote_gen = (self._quote_gen or 0) + 1
     local quote_gen = self._quote_gen
@@ -1101,7 +1141,14 @@ function BoardWidget:_refresh_quotes(force)
             if decoded.failure then
                 note = (provider == "alpaca" and "Alpaca" or "Finnhub") .. " · " .. tostring(decoded.failure)
             end
-            self:_show_quotes(self:_quote_rows_from(decoded), note)
+            local rows = self:_quote_rows_from(decoded)
+            if Quotes.has_quote_data(rows) then
+                self._settings.quote_cache = Quotes.make_cache(rows, self._quotes_at, provider, note)
+                self:_save_settings()
+                self:_show_quotes(rows, Quotes.session_note(note, self._now()))
+            else
+                self:_show_quotes(self._quotes or rows, Quotes.session_note(note, self._now()))
+            end
             self:_log("quotes " .. provider .. " " .. Quotes.redact(tostring(decoded.failure or "ok"), Quotes.secrets(settings)))
             return
         end
@@ -1146,6 +1193,7 @@ function BoardWidget:_edit_watchlist()
             end
             settings.symbols[#settings.symbols + 1] = clean
             self._quotes_at = nil
+            self._quotes_closed_tried = nil
             self:_save_settings()
             self:_rebuild_face()
             self:_refresh_quotes(true)
@@ -1182,6 +1230,7 @@ function BoardWidget:_watch_item(index)
         {{ text = "Remove", callback = function()
             table.remove(settings.symbols, index)
             self._quotes_at = nil
+            self._quotes_closed_tried = nil
             self:_save_settings()
             UIManager:close(self._watch_item_dialog)
             self:_rebuild_face()
@@ -1399,6 +1448,7 @@ function BoardWidget:init()
     self._last_tick = 0
     self:_bind_log()
     self:_load_settings()
+    self:_restore_quote_cache()
     self:_begin_light()
     self._twelve = self._settings.hour12
     self._scale = dpi_scale(Screen)
@@ -1674,6 +1724,7 @@ function BoardWidget:_save_api_key()
             self:_ask_text("Alpaca API secret", "", function(secret)
                 settings.alpaca_secret = Settings.normalize({ alpaca_secret = secret or "" }).alpaca_secret
                 self._quotes_at = nil
+                self._quotes_closed_tried = nil
                 self:_save_settings()
                 self:_note(self:_key_is_saved() and "API key saved. It is not shown again." or "API key was not saved.")
                 self:_refresh_quotes(true)
@@ -1684,6 +1735,7 @@ function BoardWidget:_save_api_key()
     self:_ask_text("Finnhub API key", "", function(value)
         settings.finnhub_token = Settings.normalize({ finnhub_token = value or "" }).finnhub_token
         self._quotes_at = nil
+        self._quotes_closed_tried = nil
         self:_save_settings()
         self:_note((settings.finnhub_token or "") ~= "" and "API key saved. It is not shown again." or "API key was not saved.")
         self:_refresh_quotes(true)
@@ -1696,6 +1748,7 @@ function BoardWidget:_open_stocks()
     local function choose(provider)
         settings.quote_provider = provider
         self._quotes_at = nil
+        self._quotes_closed_tried = nil
         self:_save_settings()
         UIManager:close(self._stocks_dialog)
         self:_rebuild_face()

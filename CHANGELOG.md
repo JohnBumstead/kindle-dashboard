@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — 2026-11-28
+
+### Changed
+
+- Stock quotes are now cached in plugin settings, so they show right away when the dashboard opens and survive restarts. When the market is closed, the dashboard fetches once to show the last closing prices, with no repeated polling off-hours, and the stocks heading shows **Closed**. In-session polling is unchanged.
+
 ## 1.1.0 — 2026-11-24
 
 ### Added

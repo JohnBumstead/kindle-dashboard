@@ -254,4 +254,142 @@ function Quotes.line(row)
     return text .. "  " .. table.concat(extra, "  ")
 end
 
+local function chicago_civil_ts(year, month, day, hour, min, sec)
+    local result = Zones.local_to_utc("America/Chicago", year, month, day, hour, min, sec)
+    if result.kind == "ok" then
+        return result.ts
+    end
+    return nil
+end
+
+-- Most recent official close at or before timestamp: 15:00 America/Chicago
+-- on the latest weekday whose close has already been reached.
+function Quotes.last_session_close(timestamp)
+    local snap = Zones.snapshot(timestamp, "America/Chicago")
+    if not snap.readable then
+        return nil
+    end
+    local year, month, day = snap.year, snap.month, snap.day
+    local minute = snap.hour * 60 + snap.min
+    local weekday = snap.weekday
+    if weekday == "Saturday" or weekday == "Sunday" or minute <= Quotes.CLOSE_MIN then
+        for _ = 1, 8 do
+            local noon = chicago_civil_ts(year, month, day, 12, 0, 0)
+            if not noon then
+                return nil
+            end
+            local prev = Zones.snapshot(noon - 86400, "America/Chicago")
+            if not prev.readable then
+                return nil
+            end
+            year, month, day, weekday = prev.year, prev.month, prev.day, prev.weekday
+            if weekday ~= "Saturday" and weekday ~= "Sunday" then
+                break
+            end
+        end
+        if weekday == "Saturday" or weekday == "Sunday" then
+            return nil
+        end
+    end
+    return chicago_civil_ts(year, month, day, 15, 0, 0)
+end
+
+-- Off-hours: fetch once if there is no cache from after the last session close.
+function Quotes.closed_fetch_needed(now_ts, cache_ts)
+    if Quotes.in_session(now_ts) then
+        return false
+    end
+    local close = Quotes.last_session_close(now_ts)
+    if not close then
+        return type(cache_ts) ~= "number"
+    end
+    if type(cache_ts) ~= "number" then
+        return true
+    end
+    return cache_ts <= close
+end
+
+function Quotes.should_fetch(now_ts, last_ts, force)
+    if Quotes.in_session(now_ts) then
+        if force then
+            return true
+        end
+        return Quotes.due(now_ts, last_ts, true)
+    end
+    return Quotes.closed_fetch_needed(now_ts, last_ts)
+end
+
+function Quotes.has_quote_data(rows)
+    if type(rows) ~= "table" then
+        return false
+    end
+    for _, row in ipairs(rows) do
+        if type(row) == "table" and type(row.text) == "string" and row.text ~= "" and row.text ~= "No data" then
+            return true
+        end
+    end
+    return false
+end
+
+function Quotes.make_cache(rows, fetched_at, provider, note)
+    local saved = {}
+    for index, row in ipairs(rows or {}) do
+        saved[index] = {
+            symbol = row.symbol,
+            text = row.text,
+            feed = row.feed,
+            timestamp = row.timestamp,
+        }
+    end
+    return {
+        fetched_at = fetched_at,
+        provider = provider,
+        note = note,
+        rows = saved,
+    }
+end
+
+function Quotes.rows_from_cache(cache, symbols, zone_id, hour12)
+    local rows = {}
+    if type(cache) ~= "table" or type(cache.rows) ~= "table" then
+        return rows
+    end
+    local by_symbol = {}
+    for _, item in ipairs(cache.rows) do
+        if type(item) == "table" and type(item.symbol) == "string" then
+            by_symbol[item.symbol] = item
+        end
+    end
+    for index, symbol in ipairs(symbols or {}) do
+        local item = by_symbol[symbol]
+        if item then
+            rows[index] = {
+                symbol = symbol,
+                text = type(item.text) == "string" and item.text or "No data",
+                feed = item.feed,
+                timestamp = item.timestamp,
+                stamp = Quotes.short_stamp(item.timestamp, zone_id, hour12) or item.stamp,
+            }
+        else
+            rows[index] = { symbol = symbol, text = "No data" }
+        end
+    end
+    return rows
+end
+
+function Quotes.session_note(base_note, now_ts)
+    local note = type(base_note) == "string" and base_note or ""
+    note = note:gsub("%s*·%s*Closed", ""):gsub("^Closed$", ""):gsub("%s+$", "")
+    if Quotes.in_session(now_ts) then
+        if note == "" then
+            return nil
+        end
+        return note
+    end
+    if note == "" then
+        return "Closed"
+    end
+    return note .. " · Closed"
+end
+
 return Quotes

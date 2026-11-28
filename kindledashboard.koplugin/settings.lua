@@ -127,7 +127,48 @@ function Settings.normalize(raw)
     if type(raw.weather_cache) == "table" then
         base.weather_cache = raw.weather_cache
     end
+    if type(raw.quote_cache) == "table" then
+        base.quote_cache = Settings.clean_quote_cache(raw.quote_cache)
+    end
     return base
+end
+
+function Settings.clean_quote_cache(raw)
+    if type(raw) ~= "table" then
+        return nil
+    end
+    local rows = {}
+    if type(raw.rows) == "table" then
+        for _, item in ipairs(raw.rows) do
+            if type(item) == "table" and type(item.symbol) == "string" and item.symbol ~= "" then
+                local row = { symbol = item.symbol }
+                if type(item.text) == "string" then
+                    row.text = item.text
+                end
+                if type(item.feed) == "string" then
+                    row.feed = item.feed
+                end
+                if type(item.stamp) == "string" then
+                    row.stamp = item.stamp
+                end
+                if type(item.timestamp) == "number" then
+                    row.timestamp = item.timestamp
+                end
+                rows[#rows + 1] = row
+            end
+        end
+    end
+    local cache = { rows = rows }
+    if type(raw.fetched_at) == "number" then
+        cache.fetched_at = raw.fetched_at
+    end
+    if type(raw.provider) == "string" then
+        cache.provider = raw.provider
+    end
+    if type(raw.note) == "string" then
+        cache.note = raw.note
+    end
+    return cache
 end
 
 function Settings.adopt_file(new_path, old_path)

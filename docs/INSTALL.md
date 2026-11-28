@@ -188,7 +188,7 @@ The screen fits several rows (up to eight symbols can be saved). To change the f
 
 Treat that key like a password. It lives only in `koreader/settings/kindledashboard.lua` on the Kindle. Do not send that settings file to anyone, and do not put it in a public place. This repository's defaults ship with an empty key.
 
-Quotes are requested only on weekdays from 8:30 a.m. through 3:00 p.m. Central Time (9:30 a.m. through 4:00 p.m. Eastern), about every 15 minutes. Nothing is requested overnight or on the weekend, so a key saved on Saturday will not fill in prices until the next session. The time used is the Kindle's clock. Each quote can show the time of that print.
+During the session, quotes are requested on weekdays from 8:30 a.m. through 3:00 p.m. Central Time (9:30 a.m. through 4:00 p.m. Eastern), about every 15 minutes. When the market is closed, the dashboard fetches once to show the last closing prices and does not keep polling, and the stocks heading shows **Closed**. Last quotes are cached in plugin settings so they show as soon as the dashboard opens and survive restarts. The time used is the Kindle's clock. Each quote can show the time of that print.
 
 Two feeds are built in. You supply your own key. Certificate checks stay on.
 
@@ -213,7 +213,7 @@ You can instead hide it without deleting the folder: wrench, **More tools**, **P
 - Weather says **Wi-Fi not connected**. Turn Wi-Fi on from the Kindle or from KOReader's network menu, come back to the dashboard, and tap the weather title row.
 - Weather says **DNS failed**, **Timed out**, **TLS/certificate error**, or **HTTP** plus a number. Tap the clock, then **Diagnostics**, and read the full line. **Test connection** tells you whether example.com fails the same way. After you quit KOReader and connect USB, the notes are also in `koreader/kindledashboard.log`. Certificate checks are not turned off. A clock that is years off can cause a TLS error. Set the clock from the dashboard, then tap the weather title row again.
 - The forecast line says **Open-Meteo**. The National Weather Service request failed or does not cover that place, and the numbers are from Open-Meteo. The label is there so the source is not mistaken for the Weather Service.
-- Stocks stay on **No data**. Open **Settings**, then **Stocks**, choose Finnhub or Alpaca, and save a key. Outside weekday market hours the dashboard does not ask for a new quote.
+- Stocks stay on **No data**. Open **Settings**, then **Stocks**, choose Finnhub or Alpaca, and save a key. When the market is closed, the dashboard fetches once for the last closing prices, and the heading shows **Closed**.
 - The time is right on the dashboard but the Kindle home screen is different. The dashboard draws its own zone. It does not rewrite the Kindle's timezone name.
 - The clock seems late after the Kindle has been asleep. Open the dashboard, or wake the Kindle if it is already open. The minute is painted from the current time on wake. If it still looks stuck, quit KOReader, connect USB, and read `koreader/kindledashboard.log`.
 - After a KOReader update, copy the plugin folder back into `koreader/plugins` if the update replaced that folder. Leave `extensions` in place.

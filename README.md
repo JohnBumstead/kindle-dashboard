@@ -12,7 +12,7 @@ A full-screen e-ink dashboard for a jailbroken Kindle: a clock, the weather, and
 
 - A large clock and date that update every minute. While the dashboard is open, idle sleep is held off so the minute timer can keep running. If the Kindle does go into standby, the clock catches up to the real time as soon as the device wakes.
 - Current conditions and an hourly forecast from the [US National Weather Service](https://www.weather.gov/) for a place you choose. If that service cannot be reached, or the place is outside its coverage, the same coordinates are read from [Open-Meteo](https://open-meteo.com/) and labeled as such.
-- A stock and ETF list you can edit. Share prices, and percent change for index funds, come from a free [Finnhub](https://finnhub.io/) key you supply. [Alpaca](https://alpaca.markets/) is an optional second feed. Until a key is saved, every row says **No data**.
+- A stock and ETF list you can edit. Share prices, and percent change for index funds, come from a free [Finnhub](https://finnhub.io/) key you supply. [Alpaca](https://alpaca.markets/) is an optional second feed. Until a key is saved, every row says **No data**. Cached quotes show as soon as the dashboard opens and survive restarts, and the stocks heading shows **Closed** when the market is not in session.
 - A battery meter in the footer, next to **Close**, with the percentage beside it. It fills in 8 steps, shows a lightning bolt while charging, and warns **Charge** below 15%. It's read on the same once-a-minute update as the clock, so it adds no drain.
 - Settings live behind a tap on the clock: city search, coordinates, timezone, Fahrenheit or Celsius, 12-hour or 24-hour time, weather refresh, frontlight, the API key, and whether the dashboard opens when KOReader starts.
 
@@ -43,7 +43,7 @@ The longer version, with backups, settings, and what to do when something looks 
 3. On the Kindle, open Kindle Dashboard, tap the clock, tap **Settings**, tap **Stocks**, tap **Feed: Finnhub**, then tap **API key** and paste the key.
 4. After it saves, the button reads **API key: saved**. The key is not shown again.
 
-The key stays in `koreader/settings/kindledashboard.lua` on the Kindle. It is not part of this project, and the plugin does not write it into its log. Quotes are requested on weekdays from 8:30 a.m. to 3:00 p.m. Central Time (9:30 a.m. to 4:00 p.m. Eastern), about every 15 minutes.
+The key stays in `koreader/settings/kindledashboard.lua` on the Kindle. It is not part of this project, and the plugin does not write it into its log. During the session, quotes are requested on weekdays from 8:30 a.m. to 3:00 p.m. Central Time (9:30 a.m. to 4:00 p.m. Eastern), about every 15 minutes. When the market is closed, the dashboard fetches once for the last closing prices and does not keep polling. Last quotes are cached in the same settings file so they reappear the next time the dashboard opens.
 
 ## Settings
 
@@ -65,7 +65,7 @@ Tap **Close** at the bottom left, or swipe down, to leave the dashboard and retu
 - The screen still shows the Kindle bookstore. KOReader is not open yet. Start KOReader first, then open Kindle Dashboard from its menu.
 - Weather says **Wi-Fi not connected**. Turn Wi-Fi on, come back to the dashboard, and tap the weather title row. The plugin does not turn Wi-Fi on for you.
 - Weather says **DNS failed**, **Timed out**, **TLS/certificate error**, or **HTTP** and a number. Tap the clock, then **Diagnostics**, and use **Test connection**. A Kindle clock that is years off can fail a certificate check. Set the date and time from the clock menu, then tap the weather title again.
-- Stocks stay on **No data**. Choose **Feed: Finnhub** or **Feed: Alpaca** and save a key. Prices are requested during US market hours only. On a night or a weekend the list waits until the next session.
+- Stocks stay on **No data**. Choose **Feed: Finnhub** or **Feed: Alpaca** and save a key. During the session, prices are requested about every 15 minutes. When the market is closed, the dashboard fetches once for the last closing prices, and the heading shows **Closed**.
 - The short line in KOReader's plugin list does not mention prices. Prices show on the dashboard after a key is saved.
 
 More cases are in the [install guide](docs/INSTALL.md).
