@@ -88,6 +88,24 @@ If the Kindle's year looks impossible, the top of the screen says **Set device t
 
 Tap **Close** when you want to go back to reading. To leave KOReader entirely, use KOReader's own exit and return to the Kindle home screen before you plug in USB again.
 
+## After the battery runs out (restarting the dashboard)
+
+The dashboard does not come back on its own after the Kindle's battery dies and you recharge it. The Kindle boots to the stock home or library screen, not KOReader. KOReader does not start at boot unless you have added a separate autostart add-on.
+
+1. Open **KUAL** (it appears as a book in the Kindle library), then pick **KOReader**.
+2. If **Open when KOReader starts** is on, the dashboard opens by itself once KOReader starts. That setting is in **Settings**, behind a tap on the clock.
+3. If the setting is off, or KOReader opens to a book, go to the file browser, tap the top of the screen, then the wrench, then **More tools**, then **Kindle Dashboard**.
+
+Turn **Open when KOReader starts** on if you want a restart to be just **KUAL**, then **KOReader**.
+
+A few things to check after a full drain:
+
+- A fully drained Kindle may show only an empty-battery or charging screen at first. Leave it charging a while (roughly 15 to 30 minutes is a rule of thumb) before it boots.
+- The clock may be wrong until the Kindle gets the time over Wi-Fi. Turn Wi-Fi on in the Kindle settings or in KOReader (the gear icon, then **Network**).
+- Weather and stocks need Wi-Fi. If they show no data, turn Wi-Fi on and give the dashboard one refresh cycle. Cached stock quotes show right away.
+- The jailbreak normally survives a battery drain. If **KUAL** is missing or will not open, the jailbreak's hotfix likely needs re-running. See [Before you start](#before-you-start-jailbreak-your-kindle-and-install-koreader) for those resources. The hotfix usually only needs re-running after a firmware update, not after a recharge.
+- Anything KOReader had to tear down at shutdown, such as its SSH server, stays off after a restart until you turn it on again.
+
 ## Settings, place, timezone, and the clock
 
 Tap the clock. The menu offers:
@@ -209,6 +227,7 @@ You can instead hide it without deleting the folder: wrench, **More tools**, **P
 
 - The menu item is missing. Confirm the folder is exactly `koreader/plugins/kindledashboard.koplugin` and that `main.lua` is inside it. In the KOReader menu's last icon, under Help, **Disable external plugins and user-patches** must be off. Restart KOReader after changing that.
 - The screen still shows the Kindle bookstore. You are not inside KOReader. Open KOReader first.
+- The dashboard did not come back after charging. The Kindle boots to its home screen, not KOReader. See [After the battery runs out](#after-the-battery-runs-out-restarting-the-dashboard).
 - Close does not return you to your book. Swipe down on the dashboard. If the dashboard was not open, you are in normal KOReader and should use KOReader's own exit.
 - Weather says **Wi-Fi not connected**. Turn Wi-Fi on from the Kindle or from KOReader's network menu, come back to the dashboard, and tap the weather title row.
 - Weather says **DNS failed**, **Timed out**, **TLS/certificate error**, or **HTTP** plus a number. Tap the clock, then **Diagnostics**, and read the full line. **Test connection** tells you whether example.com fails the same way. After you quit KOReader and connect USB, the notes are also in `koreader/kindledashboard.log`. Certificate checks are not turned off. A clock that is years off can cause a TLS error. Set the clock from the dashboard, then tap the weather title row again.

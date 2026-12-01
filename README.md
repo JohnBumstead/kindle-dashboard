@@ -59,10 +59,20 @@ You can also press and hold **Kindle Dashboard** in the wrench menu to open Sett
 
 Tap **Close** at the bottom left, or swipe down, to leave the dashboard and return to your book. The clock timer and any weather request stop.
 
+### After a recharge
+
+The dashboard does not come back on its own after the battery dies. The Kindle boots to its home screen, not KOReader.
+
+1. Open **KUAL** (it appears as a book in the Kindle library), then pick **KOReader**.
+2. If **Open when KOReader starts** is on (in **Settings**, behind a tap on the clock), the dashboard opens by itself. Otherwise, or if KOReader opens to a book, go to the file browser, tap the top of the screen, then the wrench, then **More tools**, then **Kindle Dashboard**.
+
+Turning that setting on makes a restart just **KUAL**, then **KOReader**. The longer version, including what to do if the Kindle will not boot or the clock is wrong, is in [After the battery runs out](docs/INSTALL.md#after-the-battery-runs-out-restarting-the-dashboard).
+
 ## Troubleshooting
 
 - The menu item is missing. The folder has to be exactly `koreader/plugins/kindledashboard.koplugin`, with `main.lua` inside it. In KOReader's last menu icon, under Help, **Disable external plugins and user-patches** has to be off. Restart KOReader after changing that.
 - The screen still shows the Kindle bookstore. KOReader is not open yet. Start KOReader first, then open Kindle Dashboard from its menu.
+- The dashboard didn't come back after charging. See [After a recharge](#after-a-recharge).
 - Weather says **Wi-Fi not connected**. Turn Wi-Fi on, come back to the dashboard, and tap the weather title row. The plugin does not turn Wi-Fi on for you.
 - Weather says **DNS failed**, **Timed out**, **TLS/certificate error**, or **HTTP** and a number. Tap the clock, then **Diagnostics**, and use **Test connection**. A Kindle clock that is years off can fail a certificate check. Set the date and time from the clock menu, then tap the weather title again.
 - Stocks stay on **No data**. Choose **Feed: Finnhub** or **Feed: Alpaca** and save a key. During the session, prices are requested about every 15 minutes. When the market is closed, the dashboard fetches once for the last closing prices, and the heading shows **Closed**.
