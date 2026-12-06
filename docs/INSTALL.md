@@ -4,6 +4,8 @@ This guide is for someone who has a Kindle and wants the clock, weather, and sto
 
 Kindle Dashboard is a KOReader plugin.
 
+For an original Paperwhite (2012) that is not set up yet, start with the [quick start](QUICK-START.md).
+
 ## Before you start: jailbreak your Kindle and install KOReader
 
 This plugin needs a jailbroken Kindle running KOReader. Jailbreak routes depend on your exact model and firmware. Follow the community guides for your own device. The links below are places to go. They are not a procedure written for this plugin.

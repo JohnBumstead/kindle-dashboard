@@ -8,6 +8,14 @@ A full-screen e-ink dashboard for a jailbroken Kindle: a clock, the weather, and
 
 **[Download kindledashboard.koplugin.zip](https://github.com/JohnBumstead/kindle-dashboard/releases/latest/download/kindledashboard.koplugin.zip)** · [Install guide](docs/INSTALL.md) · [Releases](https://github.com/JohnBumstead/kindle-dashboard/releases)
 
+## Start here
+
+Kindle Dashboard is a clock, weather, and optional stocks screen for a jailbroken Kindle running KOReader. It does not include an AI assistant.
+
+- Original Paperwhite (2012), not set up yet: [quick start](docs/QUICK-START.md). Use the [detailed guide](docs/BEGINNER-GUIDE.md) if a step needs more detail.
+- Already jailbroken with KOReader: [Install](#install) or the [install guide](docs/INSTALL.md).
+- Any other Kindle: use the [Kindle Modding wizard](https://kindlemodding.org/jailbreak-wizard.html). Do not copy the Paperwhite 1 firmware steps.
+
 ## Features
 
 - A large clock and date that update every minute. While the dashboard is open, idle sleep is held off so the minute timer can keep running. If the Kindle does go into standby, the clock catches up to the real time as soon as the device wakes.
