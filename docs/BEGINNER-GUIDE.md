@@ -2,7 +2,7 @@
 
 A short version is in the [quick start](QUICK-START.md).
 
-This guide installs a clock, weather, and optional stock list on the Kindle using the [Kindle Dashboard](https://github.com/JohnBumstead/kindle-dashboard) plugin. The plugin does **not** include an AI assistant.
+This guide installs a clock, weather, and optional stock list on the Kindle using the [Kindle Dashboard](https://github.com/JohnBumstead/kindle-dashboard) plugin.
 
 It applies to an **original Kindle Paperwhite (2012)**, also called **PW1** or **Kindle Paperwhite (5th Generation)**, Wi-Fi, running firmware **5.x** such as **5.6.1.1**, starting out **not jailbroken**.
 
@@ -423,10 +423,6 @@ No. The dashboard, KOReader, and the community jailbreak tools are free. A Finnh
 **Do I need the stock key?**
 
 No. The clock and weather work without it. Until a key is saved, the stock rows say **No data**.
-
-**Is there an AI assistant in this plugin?**
-
-No. Kindle Dashboard is a clock, weather, battery meter, and optional stocks screen. Any AI reading helper is a separate project and is not installed by these steps.
 
 **Will this work on a newer Kindle?**
 

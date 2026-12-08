@@ -10,7 +10,7 @@ A full-screen e-ink dashboard for a jailbroken Kindle: a clock, the weather, and
 
 ## Start here
 
-Kindle Dashboard is a clock, weather, and optional stocks screen for a jailbroken Kindle running KOReader. It does not include an AI assistant.
+Kindle Dashboard is a clock, weather, and optional stocks screen for a jailbroken Kindle running KOReader.
 
 - Original Paperwhite (2012), not set up yet: [quick start](docs/QUICK-START.md). Use the [detailed guide](docs/BEGINNER-GUIDE.md) if a step needs more detail.
 - Already jailbroken with KOReader: [Install](#install) or the [install guide](docs/INSTALL.md).

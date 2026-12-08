@@ -1,6 +1,6 @@
 # Quick start
 
-A clock, weather, and optional stocks screen for an original Kindle Paperwhite (2012), installed as a KOReader plugin. It does not include an AI assistant.
+A clock, weather, and optional stocks screen for an original Kindle Paperwhite (2012), installed as a KOReader plugin.
 
 ## You need
 
