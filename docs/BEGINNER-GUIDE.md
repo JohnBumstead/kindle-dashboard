@@ -399,6 +399,7 @@ The clock may be wrong until the Kindle gets the time over Wi-Fi. Weather and st
 - **Stocks stay on No data.** Choose a feed and save a key. When the market is closed, the heading shows **Closed**, and the dashboard fetches last closing prices once.
 - **Stuck on the lock screen after a swipe.** Hold the power button about 40 seconds, then open KUAL and KOReader.
 - **After a KOReader update, the dashboard vanished.** Copy the plugin folder back into `koreader/plugins` if the update replaced that folder. Leave `extensions` in place.
+- If your Kindle feels slow or laggy, the battery may be worn out. An old battery can sag under load and slow the device down. Replacing it made a noticeable speed difference on our Paperwhite 1.
 
 More plugin cases are in the project’s [install guide](https://github.com/JohnBumstead/kindle-dashboard/blob/main/docs/INSTALL.md).
 
