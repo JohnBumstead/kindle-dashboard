@@ -3,8 +3,10 @@
 -- Each row is { text = "No data", timestamp = nil }. A timestamp is a unix
 -- instant from the provider. This module does not invent prices or times.
 -- Market hours are US equity hours in America/Chicago: 8:30 through 3:00,
--- Monday through Friday. That is 9:30 through 4:00 Eastern. The device clock
--- is the only time source.
+-- Monday through Friday. That is 9:30 through 4:00 Eastern. NYSE full-day
+-- holidays are closed, and early-close days end at 12:00 (1:00 Eastern).
+-- Holidays are computed from rules, so no yearly list needs updating.
+-- The device clock is the only time source.
 
 local Zones = require("zones")
 
@@ -12,18 +14,175 @@ local Quotes = {
     INTERVAL = 15 * 60,
     OPEN_MIN = 8 * 60 + 30,
     CLOSE_MIN = 15 * 60,
+    EARLY_CLOSE_MIN = 12 * 60,
 }
+
+local MONTH_DAYS = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
+local SAKAMOTO = { 0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4 }
+
+local function is_leap(year)
+    if year % 400 == 0 then return true end
+    if year % 100 == 0 then return false end
+    return year % 4 == 0
+end
+
+local function days_in_month(year, month)
+    if month == 2 and is_leap(year) then return 29 end
+    return MONTH_DAYS[month]
+end
+
+-- 0 = Sunday ... 6 = Saturday
+local function weekday_of(year, month, day)
+    local y = year
+    if month < 3 then y = y - 1 end
+    local w = y + math.floor(y / 4) - math.floor(y / 100) + math.floor(y / 400)
+    return (w + SAKAMOTO[month] + day) % 7
+end
+
+-- Day of month of the nth given weekday. n = -1 means the last one.
+local function nth_weekday(year, month, wday, n)
+    if n > 0 then
+        local first = weekday_of(year, month, 1)
+        return 1 + (wday - first) % 7 + (n - 1) * 7
+    end
+    local last = days_in_month(year, month)
+    return last - (weekday_of(year, month, last) - wday) % 7
+end
+
+-- Western Easter Sunday (anonymous Gregorian algorithm). Returns month, day.
+local function easter(year)
+    local a = year % 19
+    local b = math.floor(year / 100)
+    local c = year % 100
+    local d = math.floor(b / 4)
+    local e = b % 4
+    local f = math.floor((b + 8) / 25)
+    local g = math.floor((b - f + 1) / 3)
+    local h = (19 * a + b - d - g + 15) % 30
+    local i = math.floor(c / 4)
+    local k = c % 4
+    local l = (32 + 2 * e + 2 * i - h - k) % 7
+    local m = math.floor((a + 11 * h + 22 * l) / 451)
+    local month = math.floor((h + l - 7 * m + 114) / 31)
+    local day = ((h + l - 7 * m + 114) % 31) + 1
+    return month, day
+end
+
+-- A fixed-date holiday on a Saturday is observed the Friday before, and one
+-- on a Sunday the Monday after. Returns month, day, or nil when not observed.
+local function observed(year, month, day, allow_friday)
+    local w = weekday_of(year, month, day)
+    if w == 6 then
+        if not allow_friday then
+            return nil
+        end
+        if day == 1 then
+            -- Friday falls in the previous month.
+            local pm = month == 1 and 12 or month - 1
+            return pm, days_in_month(year, pm)
+        end
+        return month, day - 1
+    end
+    if w == 0 then
+        if day == days_in_month(year, month) then
+            return month == 12 and 1 or month + 1, 1
+        end
+        return month, day + 1
+    end
+    return month, day
+end
+
+local holiday_cache = {}
+
+-- Set of NYSE full-day holidays that fall inside the given calendar year,
+-- keyed month * 100 + day. Values are names.
+local function holidays_for(year)
+    if holiday_cache[year] then
+        return holiday_cache[year]
+    end
+    local set = {}
+    local function add(month, day, name)
+        if month and day then
+            set[month * 100 + day] = name
+        end
+    end
+    -- New Year's Day on a Saturday is not observed on the Friday before.
+    local m, d = observed(year, 1, 1, false)
+    add(m, d, "New Year's Day")
+    add(1, nth_weekday(year, 1, 1, 3), "Martin Luther King Jr. Day")
+    add(2, nth_weekday(year, 2, 1, 3), "Presidents Day")
+    local em, ed = easter(year)
+    ed = ed - 2
+    if ed < 1 then
+        em = em - 1
+        ed = ed + days_in_month(year, em)
+    end
+    add(em, ed, "Good Friday")
+    add(5, nth_weekday(year, 5, 1, -1), "Memorial Day")
+    if year >= 2022 then
+        m, d = observed(year, 6, 19, true)
+        add(m, d, "Juneteenth")
+    end
+    m, d = observed(year, 7, 4, true)
+    add(m, d, "Independence Day")
+    add(9, nth_weekday(year, 9, 1, 1), "Labor Day")
+    add(11, nth_weekday(year, 11, 4, 4), "Thanksgiving")
+    m, d = observed(year, 12, 25, true)
+    add(m, d, "Christmas")
+    holiday_cache[year] = set
+    return set
+end
+
+-- Name of the NYSE holiday on this date, or nil.
+function Quotes.holiday(year, month, day)
+    return holidays_for(year)[month * 100 + day]
+end
+
+-- True on Monday through Friday when the NYSE is not closed for a holiday.
+function Quotes.is_trading_day(year, month, day)
+    local w = weekday_of(year, month, day)
+    if w == 0 or w == 6 then
+        return false
+    end
+    return Quotes.holiday(year, month, day) == nil
+end
+
+-- True on trading days that close early: July 3, the day after Thanksgiving,
+-- and December 24.
+function Quotes.is_early_close(year, month, day)
+    if not Quotes.is_trading_day(year, month, day) then
+        return false
+    end
+    if month == 7 and day == 3 then
+        return true
+    end
+    if month == 12 and day == 24 then
+        return true
+    end
+    if month == 11 and day == nth_weekday(year, 11, 4, 4) + 1 then
+        return true
+    end
+    return false
+end
+
+-- Minutes after midnight (Chicago) when the session ends on this date.
+function Quotes.close_minute(year, month, day)
+    if Quotes.is_early_close(year, month, day) then
+        return Quotes.EARLY_CLOSE_MIN
+    end
+    return Quotes.CLOSE_MIN
+end
 
 function Quotes.in_session(timestamp)
     local snap = Zones.snapshot(timestamp, "America/Chicago")
     if not snap.readable then
         return false
     end
-    if snap.weekday == "Saturday" or snap.weekday == "Sunday" then
+    if not Quotes.is_trading_day(snap.year, snap.month, snap.day) then
         return false
     end
     local minute = snap.hour * 60 + snap.min
-    return minute >= Quotes.OPEN_MIN and minute <= Quotes.CLOSE_MIN
+    return minute >= Quotes.OPEN_MIN and minute <= Quotes.close_minute(snap.year, snap.month, snap.day)
 end
 
 function Quotes.due(now_ts, last_ts, open)
@@ -262,8 +421,9 @@ local function chicago_civil_ts(year, month, day, hour, min, sec)
     return nil
 end
 
--- Most recent official close at or before timestamp: 15:00 America/Chicago
--- on the latest weekday whose close has already been reached.
+-- Most recent official close at or before timestamp: 15:00 America/Chicago,
+-- or 12:00 on an early-close day, on the latest trading day whose close has
+-- already been reached.
 function Quotes.last_session_close(timestamp)
     local snap = Zones.snapshot(timestamp, "America/Chicago")
     if not snap.readable then
@@ -271,27 +431,28 @@ function Quotes.last_session_close(timestamp)
     end
     local year, month, day = snap.year, snap.month, snap.day
     local minute = snap.hour * 60 + snap.min
-    local weekday = snap.weekday
-    if weekday == "Saturday" or weekday == "Sunday" or minute <= Quotes.CLOSE_MIN then
-        for _ = 1, 8 do
-            local noon = chicago_civil_ts(year, month, day, 12, 0, 0)
-            if not noon then
-                return nil
-            end
-            local prev = Zones.snapshot(noon - 86400, "America/Chicago")
-            if not prev.readable then
-                return nil
-            end
-            year, month, day, weekday = prev.year, prev.month, prev.day, prev.weekday
-            if weekday ~= "Saturday" and weekday ~= "Sunday" then
-                break
-            end
-        end
-        if weekday == "Saturday" or weekday == "Sunday" then
-            return nil
+    if Quotes.is_trading_day(year, month, day) then
+        local close_min = Quotes.close_minute(year, month, day)
+        if minute > close_min then
+            return chicago_civil_ts(year, month, day, math.floor(close_min / 60), close_min % 60, 0)
         end
     end
-    return chicago_civil_ts(year, month, day, 15, 0, 0)
+    for _ = 1, 10 do
+        local noon = chicago_civil_ts(year, month, day, 12, 0, 0)
+        if not noon then
+            return nil
+        end
+        local prev = Zones.snapshot(noon - 86400, "America/Chicago")
+        if not prev.readable then
+            return nil
+        end
+        year, month, day = prev.year, prev.month, prev.day
+        if Quotes.is_trading_day(year, month, day) then
+            local close_min = Quotes.close_minute(year, month, day)
+            return chicago_civil_ts(year, month, day, math.floor(close_min / 60), close_min % 60, 0)
+        end
+    end
+    return nil
 end
 
 -- Off-hours: fetch once if there is no cache from after the last session close.

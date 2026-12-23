@@ -15,18 +15,19 @@ This plugin needs a jailbroken Kindle running KOReader. Jailbreak routes depend 
 - [KUAL and MRPI notes for legacy jailbreaks](https://kindlemodding.org/jailbreaking/Legacy/post-jailbreak/installing-kual-mrpi/)
 - [MobileRead Kindle Developer's Corner](https://www.mobileread.com/forums/forumdisplay.php?f=150)
 - [MobileRead older-device jailbreak thread](https://www.mobileread.com/forums/showthread.php?t=320564)
+- [MobileRead Snapshots of NiLuJe's hacks](https://www.mobileread.com/forums/showthread.php?t=225030), where the legacy jailbreak and hotfix files are
 - [MobileRead Kindle serial number table](https://wiki.mobileread.com/wiki/Kindle_Serial_Numbers), to identify your model
 - [KOReader's Kindle install instructions](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices)
 
-### What it took on my Kindle (one example, not a recipe)
+### What it took on my Kindle
 
-This is one device's experience. It is not a recipe, and it is not the route for every Kindle.
+This is one device's experience, and it is not the route for every Kindle. For an original Paperwhite, see the [Quick Start](QUICK-START.md). For any other Kindle, follow Kindle Modding.
 
 Mine is an original Kindle Paperwhite (2012, PW1, Wi-Fi). It started on firmware 5.6.1.1 and was not jailbroken. The newer Kindle Modding jailbreak method got stuck in a loop on this PW1 at 5.6.1.1. That is a known payload problem on that model.
 
-What worked on this Kindle was a downgrade to firmware 5.3.3 with Amazon's official 5.3.3 update, the legacy NiLuJe jailbreak labeled "FW 5.0.x - 5.4.4.2" from the MobileRead thread above, the jailbreak hotfix so the jailbreak would survive an update, and Amazon's official update back to 5.6.1.1. After that, the Kindle had MRPI, KUAL, and an updated developer keystore. KOReader v2026.07.1 came next, and then this plugin.
+What worked on this Kindle was a downgrade to firmware 5.3.3 with Amazon's official 5.3.3 update, the legacy NiLuJe jailbreak labeled "FW 5.0.x - 5.4.4.2" from the [MobileRead Snapshots thread](https://www.mobileread.com/forums/showthread.php?t=225030), the jailbreak hotfix so the jailbreak would survive an update, and Amazon's official update back to 5.6.1.1. After that, the Kindle had MRPI, KUAL, and an updated developer keystore. KOReader v2026.07.1 came next, and then this plugin.
 
-Firmware and jailbreak routes vary by model and version, so follow Kindle Modding and MobileRead for your own device rather than copying this.
+Firmware and jailbreak routes vary by model and version, so for any other Kindle, follow Kindle Modding and MobileRead.
 
 ## What you need
 
@@ -35,7 +36,7 @@ Firmware and jailbreak routes vary by model and version, so follow Kindle Moddin
 - Wi-Fi on the Kindle when you want weather or stock prices.
 - A free Finnhub API key if you want prices. You can skip that and still use the clock and the weather.
 
-The screen in the project photo was taken on an original Kindle Paperwhite (2012), firmware 5.6.1.1, KOReader v2026.07.1. That is the only device this plugin has been tried on. Once KOReader is running, the copy steps below are the same shape on any Kindle. The KOReader package itself can differ by model, and KOReader's wiki is the list to trust for that package.
+The screen in the project photo was taken on an original Kindle Paperwhite (2012), firmware 5.6.1.1, KOReader v2026.07.1. That is the only device this plugin has been tried on. Once KOReader is running, the copy steps below are the same on any Kindle. The KOReader package itself can differ by model, and KOReader's wiki is the list to trust for that package.
 
 On the Kindle, open Settings and write down the model name and the firmware version before you pick a KOReader download. "Paperwhite" covers several different devices.
 
@@ -45,7 +46,7 @@ On the Kindle, open Settings and write down the model name and the firmware vers
 - Quit KOReader completely so the Kindle is on its normal home screen. Plugging in while KOReader is still running can interrupt the copy. KOReader says this on its Kindle install page.
 - On the computer, copy the Kindle's `documents` folder and its `koreader` folder somewhere safe. That backup is your books, KOReader settings, and plugins. It is not a firmware backup.
 
-The Kindle's USB disk also has an `extensions` folder, used by some launchers. Leave `extensions` where it is. You are adding one folder inside `koreader/plugins`. You are not replacing the Kindle's drive.
+The Kindle's USB disk also has an `extensions` folder, used by some launchers. Leave `extensions` where it is. You are adding one folder inside `koreader/plugins`.
 
 ## Download the plugin
 
@@ -67,8 +68,6 @@ The folder name has to stay exactly `kindledashboard.koplugin`.
 6. Check that this file exists: `koreader/plugins/kindledashboard.koplugin/main.lua`.
 7. Eject the Kindle, unplug it, and start KOReader the same way you already do.
 
-If this Kindle still has an older copy under the name `centralboard.koplugin`, delete `koreader/plugins/centralboard.koplugin` before you start KOReader again. Leaving both folders in `koreader/plugins` loads two copies. The first time Kindle Dashboard opens, it copies `koreader/settings/centralboard.lua` to `koreader/settings/kindledashboard.lua` when the new file is not already there. Place, watchlist, and keys travel with that copy. The old file is left on the Kindle.
-
 ## Open the dashboard
 
 1. Tap the top of the screen to open the KOReader menu.
@@ -81,7 +80,7 @@ Press and hold **Kindle Dashboard** in that menu if you want Settings immediatel
 ### What the first screen looks like
 
 - A large time, and under it the date.
-- A middle band named for the place. The default title is **Minneapolis weather**. With Wi-Fi off it says **No Wi-Fi** and tells you to turn Wi-Fi on and tap that band. It does not invent a temperature.
+- A middle band named for the place. The default title is **Minneapolis weather**. With Wi-Fi off it says **No Wi-Fi** and tells you to turn Wi-Fi on and tap that band.
 - With Wi-Fi on, after a short wait, a condition, a temperature, an observation time, and a row of later hours. Hours after midnight carry the next day's name. If the observation is more than 20 minutes old, the line says **delayed**. A forecast that came from Open-Meteo is labeled **Open-Meteo**.
 - A bottom band. The starting list is TSLA, RIVN, DJIA, NASDAQ, and S&P 500. Each row says **No data** until you choose a stock feed and save a key. After that, TSLA and RIVN show a share price, and the three index rows show the percent change of a fund that tracks the index (DIA, ONEQ, and SPY). The fund's dollar price is not shown on those index rows.
 - **Close** at the bottom. Tap it, or swipe down. You return to the book or the file list you were in. The clock timer and any weather request stop.
@@ -118,14 +117,14 @@ Tap the clock. The menu offers:
 - **Diagnostics**
 - **Test connection**
 
-Settings starts at Minneapolis, 44.9778, -93.2650, timezone `America/Chicago`, Fahrenheit, and a 12-hour clock. That is a public downtown point so the first screen is not blank. Change it.
+Settings starts at Minneapolis, 44.9778, -93.2650, timezone `America/Chicago`, Fahrenheit, and a 12-hour clock. That's just a starting point so the first screen isn't blank. Change it to your own location.
 
 - **Rename place** changes the title on the weather band.
 - **Enter coordinates** takes latitude and longitude separated by a comma. The weather cache is dropped and a new request can start.
 - **Search for a city** asks Open-Meteo's geocoding service for up to five matches, with region and country, and you pick one. If two cities share a name, you will see both. This search does not supply the forecast. Open-Meteo geocoding is offered for non-commercial use under CC BY 4.0; see <https://open-meteo.com/en/terms> and <https://open-meteo.com/en/licence>. If the timezone name that comes back is not in the list below, the place is still saved and the clock zone is left as it was.
 - **Time zone** picks the zone used to draw the clock and the forecast hours. It does not change the Kindle's own timezone setting. Opening the list does not change the clock.
 - Fahrenheit or Celsius, and 12-hour or 24-hour, apply to this dashboard only.
-- **Weather refresh** cycles through 10, 15, 30, and 60 minutes. 15 is the start.
+- **Weather refresh** cycles through 10, 15, 30, and 60 minutes. 15 is the default.
 - **Light on open** is **off** or **keep**. Off is the default: the frontlight turns off when the dashboard opens. Keep leaves the light where it was.
 - **Tap light** is 30 seconds, 60 seconds, or 2 minutes. 60 seconds is the default. A tap on the lower part of the screen turns the saved level back on for that long, then the light goes off again. Another tap starts the time over.
 - **Open when KOReader starts** is off by default. Turn it on if you want the dashboard to open by itself each time KOReader starts.
@@ -151,8 +150,8 @@ Zones whose daylight-saving period crosses New Year, including Australian easter
 ### Set the clock from the dashboard
 
 1. Tap the clock, then **Set date and time**.
-2. Enter the wall date in the timezone you selected. This step does not change the clock.
-3. Enter the wall time in that same timezone.
+2. Enter the date in the timezone you selected. This step does not change the clock.
+3. Enter the time in that same timezone.
 4. Read the confirmation. It states the local time and the UTC instant. If that local time falls in the missing hour when clocks spring forward, the plugin refuses and explains the gap. If that hour happens twice when clocks fall back, it asks which one you mean.
 5. Tap **Set clock** only if the confirmation is the instant you want. **Don't change** leaves the clock alone.
 
@@ -160,9 +159,9 @@ The plugin then asks KOReader to set that instant, and it reads the clock back. 
 
 ### The clock and standby
 
-The time updates once a minute. While the dashboard is open, the plugin asks KOReader to hold off idle sleep, and on a Kindle it holds off the screensaver, so that minute timer can keep running. Closing the dashboard restores the previous sleep behavior.
+The time updates once a minute. While the dashboard is open, the plugin asks KOReader to hold off idle sleep, and it holds off the screensaver, so that minute timer can keep running. Closing the dashboard restores the previous sleep behavior.
 
-The cover and the power button can still suspend the Kindle. This plugin does not wake a sleeping Kindle, and it does not set a wake alarm. KOReader's timer pauses during standby while the wall clock keeps going. When the Kindle wakes, the dashboard reads the current time and paints that minute, instead of waiting out a timer that was frozen during sleep.
+The cover and the power button can still suspend the Kindle. This plugin does not wake a sleeping Kindle, and it does not set a wake alarm. KOReader's timer pauses during standby while the Kindle's clock keeps going. When the Kindle wakes, the dashboard reads the current time and paints that minute, instead of waiting out a timer that was frozen during sleep.
 
 ### Frontlight
 
@@ -198,7 +197,7 @@ The fund's dollar price is not shown on those rows, so it cannot be mistaken for
 
 The screen fits several rows (up to eight symbols can be saved). To change the feed or type a key: tap the clock, tap **Settings**, tap **Stocks**. **Feed: None**, **Feed: Finnhub**, and **Feed: Alpaca** are on that screen. The one in use is marked **on**. Then tap **API key**. The box starts empty. After you save, the button reads **API key: saved** and the key is not shown again. Alpaca asks for the key id and then the secret. Both have to be saved.
 
-**Watchlist** on that same Stocks screen can add, remove, and reorder symbols. The same list is in `koreader/settings/kindledashboard.lua` under `symbols`, as ticker symbols (`DIA`, not `DJIA`). A name such as `S&P 500` or `^GSPC` is kept on the list and stays **No data**. It is not sent to a quote service. There is no free source in this plugin for the index level itself.
+**Watchlist** on that same Stocks screen can add, remove, and reorder symbols. The same list is in `koreader/settings/kindledashboard.lua` under `symbols`, as ticker symbols (`DIA`, not `DJIA`). The default index rows are mapped to funds (for example, SPY for S&P 500), but an index name you type in yourself is not. A name such as `S&P 500` or `^GSPC` is kept on the list and stays **No data**. It is not sent to a quote service. There is no free source in this plugin for the index level itself.
 
 ### Create the Finnhub key
 
@@ -208,7 +207,7 @@ The screen fits several rows (up to eight symbols can be saved). To change the f
 
 Treat that key like a password. It lives only in `koreader/settings/kindledashboard.lua` on the Kindle. Do not send that settings file to anyone, and do not put it in a public place. This repository's defaults ship with an empty key.
 
-During the session, quotes are requested on weekdays from 8:30 a.m. through 3:00 p.m. Central Time (9:30 a.m. through 4:00 p.m. Eastern), about every 15 minutes. When the market is closed, the dashboard fetches once to show the last closing prices and does not keep polling, and the stocks heading shows **Closed**. Last quotes are cached in plugin settings so they show as soon as the dashboard opens and survive restarts. The time used is the Kindle's clock. Each quote can show the time of that print.
+During the session, quotes are requested on weekdays from 8:30 a.m. through 3:00 p.m. Central Time (9:30 a.m. through 4:00 p.m. Eastern), about every 15 minutes. NYSE full-day holidays count as closed: New Year's Day, Martin Luther King Jr. Day, Presidents Day, Good Friday, Memorial Day, Juneteenth, Independence Day, Labor Day, Thanksgiving, and Christmas. A holiday that falls on a Saturday is observed the Friday before, and one that falls on a Sunday is observed the Monday after, except that New Year's Day on a Saturday is not observed on the Friday. The dates are worked out by rule, so there is no list to update each year. On early-close days (July 3, the day after Thanksgiving, and December 24, when they are trading days) the session ends at 12:00 p.m. Central (1:00 p.m. Eastern). When the market is closed, including weekends and holidays, the dashboard fetches once to show the last closing prices and does not keep polling, and the stocks heading shows **Closed**. Last quotes are cached in plugin settings so they show as soon as the dashboard opens and survive restarts. The time used is the Kindle's clock. Each quote can show the time of that print.
 
 Two feeds are built in. You supply your own key. Certificate checks stay on.
 

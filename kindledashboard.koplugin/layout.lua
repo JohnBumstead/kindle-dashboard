@@ -150,7 +150,8 @@ function Layout.plan(screen_w, screen_h)
         + Layout.line_height(weather_fonts.hour_temp)
     local weather_fits = weather_stack <= weather_band.h - 8
 
-    local stock_title = clamp(stocks_band.h * 0.09, 15, 28)
+    -- Same size as the weather heading on every screen.
+    local stock_title = weather_fonts.title
     local stock_body = clamp(stocks_band.h * 0.09, 22, 28)
     local stock_small = clamp(stock_body * 0.9, 14, 20)
     local stock_overhead = gap + Layout.line_height(stock_title) + Layout.line_height(stock_small) + 4

@@ -66,7 +66,7 @@ The software in this guide is free. Download files only from the official pages 
 <a id="download-plugin"></a>
 ## Downloading files from GitHub
 
-[GitHub](https://github.com/) is a website where software is published. A file can be downloaded from it without an account, except when opening an Issue later.
+[GitHub](https://github.com/) is a website where software is published. You don't need an account to download. You only need one to open an Issue.
 
 Kindle Dashboard is at [github.com/JohnBumstead/kindle-dashboard](https://github.com/JohnBumstead/kindle-dashboard).
 
@@ -168,7 +168,7 @@ This is a downgrade. It is the step that makes the legacy jailbreak possible on 
 Get the file from Amazon, not from a random website.
 
 - The official file is named `update_kindle_5.3.3.bin`.
-- On 5 December 2026 it was still available on Amazon’s firmware server: [update_kindle_5.3.3.bin](https://s3.amazonaws.com/G7G_FirmwareUpdates_WebDownloads/update_kindle_5.3.3.bin).
+- On December 5, 2026 it was still available on Amazon’s firmware server: [update_kindle_5.3.3.bin](https://s3.amazonaws.com/G7G_FirmwareUpdates_WebDownloads/update_kindle_5.3.3.bin).
 - Amazon’s current [software updates](https://www.amazon.com/gp/help/customer/display.html?nodeId=GKMQC26VQQMM8XSW) and [previous updates](https://www.amazon.com/gp/help/customer/display.html?nodeId=GX3VVAQS4DYDE5KE) help pages no longer list 5.3.3 for this model (they list 5.6.1.1 as the current Paperwhite 5th Generation file). If the official 5.3.3 link above fails, check the [MobileRead downgrade thread](https://www.mobileread.com/forums/showthread.php?t=264432) rather than downloading a copy from an unknown site.
 
 Then:
@@ -324,19 +324,18 @@ If `kindledashboard.koplugin` has not been unzipped yet, do that first. See [Dow
 4. If an older `koreader/plugins/kindledashboard.koplugin` folder is already there, move it aside after that backup, then copy the new one in.
 5. Copy the `kindledashboard.koplugin` folder into `koreader/plugins/`.
 6. Confirm this file exists: `koreader/plugins/kindledashboard.koplugin/main.lua`.
-7. If this Kindle still has an older copy under the name `centralboard.koplugin`, delete `koreader/plugins/centralboard.koplugin` before starting KOReader again. Leaving both folders loads two copies. The first time Kindle Dashboard opens, it can copy older settings from `koreader/settings/centralboard.lua` into `koreader/settings/kindledashboard.lua` when the new file is not already there.
-8. Eject, unplug, and start KOReader: **KUAL** → **KOReader** → **Start KOReader**.
-9. Tap the top of the screen to open the KOReader menu.
-10. Tap the wrench.
-11. Tap **More tools**.
-12. Tap **Kindle Dashboard**.
+7. Eject, unplug, and start KOReader: **KUAL** → **KOReader** → **Start KOReader**.
+8. Tap the top of the screen to open the KOReader menu.
+9. Tap the wrench.
+10. Tap **More tools**.
+11. Tap **Kindle Dashboard**.
 
 Press and hold **Kindle Dashboard** in that menu to open Settings immediately.
 
 ### What the first screen looks like
 
 - A large time, and under it the date.
-- A middle band named for the place. The default title is **Minneapolis weather**. With Wi-Fi off it says **No Wi-Fi** and tells you to turn Wi-Fi on and tap that band. It does not invent a temperature.
+- A middle band named for the place. The default title is **Minneapolis weather**. With Wi-Fi off it says **No Wi-Fi** and tells you to turn Wi-Fi on and tap that band.
 - A bottom band of stock rows. The starting list is TSLA, RIVN, DJIA, NASDAQ, and S&P 500. Each row says **No data** until a stock feed is chosen and a key is saved.
 - **Close** at the bottom. Tap it, or swipe down, to return to the book or file list that was open.
 
@@ -390,16 +389,16 @@ The clock may be wrong until the Kindle gets the time over Wi-Fi. Weather and st
 - **Update Your Kindle is greyed out.** A `.bin` may be missing, in the wrong folder, or rejected. Do not keep copying the same file. Check that it is at the USB root (or in `mrpackages` when this guide says so), and that the name was not changed by the browser (remove any `(1)` a browser added). [Ask for help](#where-to-get-help) with a photo.
 - **The newer jailbreak method loops on a strange download name.** Stop retrying. Use Part 3 onward.
 - **The JAILBREAK text never appears.** Stop. Re-read Part 4 and the [K5 jailbreak page](https://kindlemodding.org/jailbreaking/Legacy/K5-Jailbreak/).
-- **`;log mrpi` does nothing.** On the tested Kindle this meant the hotfix was not in place yet, or the command was typed without the semicolon and space. Type it from the Home screen search box. Kindle Modding also suggests a restart if the command does not respond. Do not repeat it repeatedly.
+- **`;log mrpi` does nothing.** On the tested Kindle this meant the hotfix was not in place yet, or the command was typed without the semicolon and space. Type it from the Home screen search box. Kindle Modding also suggests a restart if the command does not respond. Don't keep repeating it.
 - **Two KUAL icons.** Open the new one. The older launcher can fail with a signature error.
 - **Kindle Dashboard is missing from More tools.** The folder must be exactly `koreader/plugins/kindledashboard.koplugin`, with `main.lua` inside it. In KOReader’s last menu icon, under Help, **Disable external plugins and user-patches** has to be off. Restart KOReader after changing that.
 - **The screen still shows the Kindle bookstore.** KOReader is not open yet. Start KOReader from KUAL first.
 - **Weather says Wi-Fi not connected.** Turn Wi-Fi on, return to the dashboard, and tap the weather title row. The plugin does not turn Wi-Fi on by itself.
 - **Weather says DNS failed, Timed out, TLS/certificate error, or HTTP plus a number.** Tap the clock, then **Diagnostics**. **Test connection** is there too. Set the date and time from the clock menu if the year is wrong, then tap the weather title again.
-- **Stocks stay on No data.** Choose a feed and save a key. When the market is closed, the heading shows **Closed**, and the dashboard fetches last closing prices once.
+- **Stocks stay on No data.** Choose a feed and save a key. When the market is closed (weekends and NYSE holidays too), the heading shows **Closed**, and the dashboard fetches last closing prices once.
 - **Stuck on the lock screen after a swipe.** Hold the power button about 40 seconds, then open KUAL and KOReader.
 - **After a KOReader update, the dashboard vanished.** Copy the plugin folder back into `koreader/plugins` if the update replaced that folder. Leave `extensions` in place.
-- If your Kindle feels slow or laggy, the battery may be worn out. An old battery can sag under load and slow the device down. Replacing it made a noticeable speed difference on our Paperwhite 1.
+- **The Kindle feels slow or laggy.** The battery may be worn out. An old battery can sag under load and slow the device down. Replacing it made a noticeable speed difference on the tested Kindle.
 
 More plugin cases are in the project’s [install guide](https://github.com/JohnBumstead/kindle-dashboard/blob/main/docs/INSTALL.md).
 

@@ -124,7 +124,8 @@ end
 
 function BoardWidget:_details_text()
     local snap = self._snap or {}
-    local lines = { Placeholders.details_intro }
+    local zone = Zones.get(snap.zone_id or (self._settings and self._settings.timezone))
+    local lines = { Placeholders.details_intro_for(zone) }
     if snap.device_utc then
         table.insert(lines, "Device UTC  " .. snap.device_utc)
     end
@@ -134,7 +135,10 @@ function BoardWidget:_details_text()
     if snap.zone_line and snap.zone_line ~= "" then
         table.insert(lines, snap.zone_line)
     end
-    table.insert(lines, Placeholders.dst_rules_line)
+    local dst_line = Placeholders.dst_line_for(zone)
+    if dst_line then
+        table.insert(lines, dst_line)
+    end
     table.insert(lines, awake_line(self._awake_mode))
     table.insert(lines, Placeholders.wake_limit)
     table.insert(lines, Placeholders.swipe_hint)
@@ -1810,7 +1814,11 @@ function BoardWidget:_search_city()
                 self:_note("Certificate check failed. City search was not accepted.")
                 return
             end
-            local matches = body and Geocode.parse(body) or {}
+            if err or not body or not Geocode.readable(body) then
+                self:_note("City search failed. Check the Wi-Fi connection and try again. Nothing was saved.")
+                return
+            end
+            local matches = Geocode.parse(body)
             if #matches == 0 then
                 self:_note("No matching city. Try another name or enter coordinates. Nothing was saved.")
                 return
@@ -1840,7 +1848,22 @@ function BoardWidget:_search_city()
             UIManager:show(self._city_dialog)
         end
         if self.geocode_runner then
-            self.geocode_runner(name, show_matches)
+            local queries = { name }
+            for _, retry in ipairs(Geocode.retries(name)) do
+                queries[#queries + 1] = retry
+            end
+            local attempt
+            attempt = function(index)
+                self.geocode_runner(queries[index], function(body, err)
+                    if not err and body and Geocode.readable(body) and #Geocode.parse(body) == 0
+                        and queries[index + 1] then
+                        attempt(index + 1)
+                        return
+                    end
+                    show_matches(body, err)
+                end)
+            end
+            attempt(1)
             return
         end
         local ok, ffiutil = pcall(require, "ffi/util")
@@ -1857,11 +1880,25 @@ function BoardWidget:_search_city()
             self._city_poll = nil
         end
         self:_stop_pid(self._city_pid)
-        local url = Geocode.url(name)
+        local queries = { name }
+        for _, retry in ipairs(Geocode.retries(name)) do
+            queries[#queries + 1] = retry
+        end
         local pid, fd = ffiutil.runInSubProcess(function(_, write_fd)
             local Tls = require("tlsfetch")
+            local Lookup = require("geocode")
             local cafile = Tls.find_cafile()
-            local code, body, err = Tls.get(url, cafile, 8)
+            local code, body, err
+            for index, query in ipairs(queries) do
+                code, body, err = Tls.get(Lookup.url(query), cafile, 8)
+                -- Retry only after a good reply with no matches. A failed
+                -- request stops here and is reported as a failed search.
+                local no_matches = not err and code == 200 and body
+                    and Lookup.readable(body) and #Lookup.parse(body) == 0
+                if not no_matches or index == #queries then
+                    break
+                end
+            end
             ffiutil.writeToFD(write_fd, (err or "") .. "\n" .. tostring(code) .. "\n" .. (body or ""), true)
         end, true)
         if not pid then
